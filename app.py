@@ -47,6 +47,18 @@ load_dotenv()
 st.set_page_config(page_title="AI Playground", page_icon="🤖", layout="wide")
 
 
+def get_config_value(name: str) -> str:
+    """Read a setting from local environment variables or Streamlit secrets."""
+    value = os.getenv(name, "").strip()
+    if value:
+        return value
+    try:
+        secret_value = st.secrets.get(name, "")
+    except FileNotFoundError:
+        return ""
+    return str(secret_value).strip()
+
+
 @st.cache_data(ttl=300, show_spinner=False)
 def fetch_available_models() -> list[dict[str, str]]:
     """Fetch current model IDs from OpenRouter's public models endpoint."""
@@ -176,7 +188,7 @@ with st.sidebar:
             model["id"]: f'{model["name"]} ({model["id"]})'
             for model in available_models
         }
-        configured_model = os.getenv("OPENROUTER_MODEL", "").strip()
+        configured_model = get_config_value("OPENROUTER_MODEL")
         if configured_model in model_ids:
             default_index = model_ids.index(configured_model)
         else:
@@ -239,7 +251,7 @@ if submitted:
     elif not system_prompt.strip():
         st.error("Enter a system prompt before generating a response.")
     else:
-        api_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+        api_key = get_config_value("OPENROUTER_API_KEY")
         if not api_key:
             st.error(
                 "OPENROUTER_API_KEY is missing. Add your key to the project's .env file."

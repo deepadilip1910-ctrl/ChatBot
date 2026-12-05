@@ -64,6 +64,22 @@ The `.env.example` file is a safe template and contains no credentials.
 Model choices are fetched from OpenRouter when the app loads; the app does not
 assume a hard-coded model is currently available.
 
+## Deploy on Streamlit Community Cloud
+
+1. Push this project to a GitHub repository.
+2. In Streamlit Community Cloud, create an app from that repository and select
+   the `main` branch and `app.py` as the entry point.
+3. In the deployment's **Advanced settings → Secrets**, add your key:
+
+   ```toml
+   OPENROUTER_API_KEY = "your_actual_openrouter_key"
+   OPENROUTER_MODEL = ""
+   ```
+
+   Replace the placeholder privately in the Cloud Secrets editor. Do not commit
+   the real key. The app reads local settings from `.env` and deployed settings
+   from Streamlit Secrets.
+
 ## Run the application
 
 With the virtual environment active, run:
